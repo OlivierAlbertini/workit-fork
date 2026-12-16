@@ -7,7 +7,7 @@
 //  4. des tests disparaissent, ou des tests sont désactivés (skip, only, xit, fit) ;
 //  5. le lockfile ajoute un paquet qui lance un script d'installation.
 // Les nouveaux paquets sont listés pour la revue, sans faire échouer.
-// Usage : node scripts/check-guardrails.js [branche-de-base]   (défaut : $BASE_REF ou origin/main)
+// Usage : node scripts/check-guardrails.js [branche-de-base]   (défaut : $BASE_REF ou origin/master)
 // La famille vient de $MAINT_FAMILY, sinon du nom de la branche (ex. maint/node-lts-26).
 'use strict';
 const { execFileSync } = require('child_process');
@@ -38,7 +38,7 @@ const NODE_LTS_ONLY = ['.circleci/*', '.nvmrc'];
 // Fichiers de tests : ils peuvent changer, sans perdre de tests.
 const TEST_FILES = ['*.test.ts', '*.spec.ts'];
 
-const BASE = process.argv[2] || process.env.BASE_REF || 'origin/main';
+const BASE = process.argv[2] || process.env.BASE_REF || 'origin/master';
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28 });
 const atBase = (f) => {
   try {
@@ -65,9 +65,12 @@ const glob = (p) =>
   );
 const matches = (f, list) => list.find((p) => glob(p).test(f));
 
-const branch = git('rev-parse', '--abbrev-ref', 'HEAD').trim();
+// Sur une pull request, GitHub Actions extrait un commit détaché : le nom de la branche vient de GITHUB_HEAD_REF.
+const branch = process.env.GITHUB_HEAD_REF || git('rev-parse', '--abbrev-ref', 'HEAD').trim();
 const family =
-  process.env.MAINT_FAMILY || ['node-lts', 'angular-major', 'deps-major'].find((x) => branch.includes(x)) || 'inconnue';
+  process.env.MAINT_FAMILY ||
+  ['security-audit', 'node-lts', 'angular-major', 'deps-major'].find((x) => branch.includes(x)) ||
+  'inconnue';
 const changed = git('diff', '--name-only', `${BASE}...HEAD`).split('\n').filter(Boolean);
 const failures = [];
 const notes = [];
