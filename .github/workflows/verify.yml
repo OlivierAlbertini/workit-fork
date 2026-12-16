@@ -1,0 +1,27 @@
+name: Verify
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Garde-fous, build, API, lint et tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run scripts/verify.sh
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: bash scripts/verify.sh
