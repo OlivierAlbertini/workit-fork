@@ -17,7 +17,7 @@
 
 - `security-audit` : corriger les avis de `npm audit` avec `npm audit fix`, sans `--force`. Seul `package-lock.json` change. Si un avis « high » ou « critical » demande une version majeure ou un fichier protégé, ne pas le corriger : ouvrir la PR en brouillon avec l'analyse.
 - `deps-major` : une dépendance majeure à la fois (inversify, client Camunda, sqs-consumer, form-data, TypeScript), dans tous les paquets qui l'utilisent.
-- `node-lts` : `engines` de chaque `package.json`, matrice `.circleci/config.yml` (retirer une version en fin de vie, garder `lts` et `current`), `.nvmrc`, `@types/node`.
+- `node-lts` : `engines` de chaque `package.json`, matrice `.circleci/config.yml` (retirer une version en fin de vie, garder `lts`, `current` et un job `node<majeure>` pour la version minimale de `engines`), `.nvmrc`, `@types/node`. La version minimale exacte doit passer `scripts/verify.sh` ; donner le résultat dans la PR.
 
 ## Avis de sécurité acceptés
 
