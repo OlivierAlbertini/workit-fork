@@ -124,7 +124,7 @@ workflows:
   version: 2
   test:
     jobs:
-      - node20:
+      - node22:
           filters: *docs_filters
       - nodelts:
           filters: *docs_filters
@@ -134,9 +134,9 @@ workflows:
           filters: *docs_filters
 jobs:
   # Runs the tests
-  node20:
+  node22:
     docker:
-      - image: cimg/node:20.19
+      - image: cimg/node:22.0
     <<: *node_tests
   nodelts:
     docker:
